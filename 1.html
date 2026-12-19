@@ -17,6 +17,7 @@
       align-items: center;
       text-align: center;
       user-select: none;
+      overflow: hidden;
     }
 
     p {
@@ -58,24 +59,42 @@
       background: #cccccc;
     }
 
-    #msg {
-      margin-top: 16px;
-      height: 20px;
-      font-size: 14px;
-      color: #ff3333;
+    #scary {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: 999;
+      background: #000000;
+    }
+
+    #secret-link {
+      display: none;
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      color: #ffffff;
+      font-size: 16px;
+      text-decoration: underline;
+      user-select: text;
+      z-index: 100;
     }
   </style>
 </head>
 <body>
 
-  <p>К каждому замку есть ключ</p>
+  <img id="scary" src="scary.png" alt="">
+  <a id="secret-link" href="https://youtu.be/jMYiLXhIIlE" target="_blank">https://youtu.be/jMYiLXhIIlE</a>
 
-  <div class="box">
-    <input type="text" id="code" maxlength="4" placeholder="0000" autocomplete="off">
-    <button onclick="check()">Ввод</button>
+  <div id="lock-screen">
+    <p>К каждому замку есть ключ</p>
+    <div class="box">
+      <input type="text" id="code" maxlength="4" placeholder="0000" autocomplete="off">
+      <button onclick="check()">Ввод</button>
+    </div>
   </div>
-
-  <div id="msg"></div>
 
   <script>
     // Сейчас пароль: 8219
@@ -90,14 +109,23 @@
     }
 
     function check() {
-      const val = document.getElementById("code").value.trim();
-      const msg = document.getElementById("msg");
+      const input = document.getElementById("code");
+      const val = input.value.trim();
 
       if (hash(val) === TARGET_HASH) {
-        // Куда перекинет после правильного ввода:
-        window.location.href = "2.html";
+        const scary = document.getElementById("scary");
+        const link = document.getElementById("secret-link");
+
+        document.getElementById("lock-screen").style.display = "none";
+        scary.style.display = "block";
+
+        // Картинка моргает 150 миллисекунд (0.15 сек) и исчезает
+        setTimeout(() => {
+          scary.style.display = "none";
+          link.style.display = "block";
+        }, 150);
       } else {
-        document.getElementById("code").value = "";
+        input.value = "";
       }
     }
 
