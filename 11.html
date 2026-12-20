@@ -35,20 +35,77 @@
       font-size: 18px;
       line-height: 1.6;
       letter-spacing: 0.5px;
-      margin: 0;
+      margin: 0 0 24px 0;
+      max-width: 600px;
+    }
+
+    .box {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      background: #000000;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 18px;
+      padding: 8px 14px;
+      text-align: center;
+      width: 140px;
+      outline: none;
+    }
+
+    button {
+      background: #ffffff;
+      border: 1px solid #ffffff;
+      color: #000000;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #cccccc;
     }
   </style>
 </head>
 <body>
 
-  <img src="system.jpg" alt="">
+  <img id="planets" src="system.jpg" alt="">
 
-  <p class="poem">
+  <p class="poem" id="poem">
     Ыщныесх фсбцсх чуирифъз,<br>
     З чмсц кч фемию риъыдф.<br>
     З, уиу кън чцс, щчпмифъз,<br>
     Цч хчт щирхнщ хнцз циущдф…
   </p>
+
+  <div class="box" id="input-box">
+    <input type="text" id="ans" maxlength="4" placeholder="...." autocomplete="off">
+    <button onclick="check()">Ввод</button>
+  </div>
+
+  <script>
+    function check() {
+      const input = document.getElementById("ans");
+      const val = input.value.trim();
+
+      if (val === "1822") {
+        document.getElementById("planets").style.display = "none";
+        document.getElementById("input-box").style.display = "none";
+        document.getElementById("poem").textContent = "Жътнй";
+      } else {
+        input.value = "";
+      }
+    }
+
+    document.getElementById("ans").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") check();
+    });
+  </script>
 
 </body>
 </html>
