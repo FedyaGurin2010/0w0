@@ -3,109 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>5772697465204e4f54454e44</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
+  <title>5772697465204E4F54454E44</title>
   <style>
     body {
-      margin: 0;
-      min-height: 100vh;
-      background-color: #0b0c10;
-      color: #c5c6c7;
-      font-family: "Courier Prime", "Courier New", monospace;
-      padding: 32px;
-      box-sizing: border-box;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .header-cipher {
-      font-size: 14px;
-      color: #666a73;
-      letter-spacing: 2px;
-      margin-bottom: 40px;
-    }
-
-    .story {
-      font-size: 18px;
-      line-height: 1.8;
-      max-width: 680px;
-      margin: auto 0;
-      word-break: break-word;
-    }
-
-    .hl {
-      transition: color 0.2s;
-    }
-
-    .hl.active {
-      color: #ffffff;
-      font-weight: bold;
+      margin: 8px;
+      background-color: #ffffff;
+      color: #000000;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 16px;
     }
   </style>
 </head>
 <body>
 
-  <!-- Заглавная надпись сверху: Write NOTEND в Hex -->
-  <div class="header-cipher">57 72 69 74 65 20 4E 4F 54 45 4E 44</div>
-
-  <div class="story" id="content">
-    здесь ничего не происходит. <span class="hl" data-char="Р">р</span>овная тишина тянется 
-    между строками, <span class="hl" data-char="У">у</span>водя взгляд в пустоту экрана. 
-    <span class="hl" data-char="Д">д</span>альше идти некуда, и каждый 
-    <span class="hl" data-char="З">з</span>нак здесь оставлен просто так.
-  </div>
-
-  <div></div>
+  <div id="text">Ну вот и конец, молодец пока!</div>
 
   <script>
-    const letters = document.querySelectorAll(".hl");
-    let step = 0;
-    let solved = false;
-
-    // По очереди делаем буквы Р -> У -> Д -> З заглавными, чтобы игрок считал порядок
-    const glitchInterval = setInterval(() => {
-      if (solved) return;
-
-      letters.forEach((el) => {
-        el.textContent = el.dataset.char.toLowerCase();
-        el.classList.remove("active");
-      });
-
-      const current = letters[step];
-      current.textContent = current.dataset.char.toUpperCase();
-      current.classList.add("active");
-
-      step = (step + 1) % letters.length;
-    }, 1100);
-
-    // Слушаем ввод с клавиатуры вслепую (без поля input, как на скриншоте)
+    let stage = 0;
     let buffer = "";
+    const textEl = document.getElementById("text");
 
     window.addEventListener("keydown", (e) => {
-      if (solved) return;
+      if (e.key.length !== 1) return;
 
-      if (e.key.length === 1) {
-        buffer += e.key.toLowerCase();
-        if (buffer.length > 10) {
-          buffer = buffer.slice(-10);
-        }
+      buffer += e.key.toLowerCase();
+      if (buffer.length > 20) {
+        buffer = buffer.slice(-20);
+      }
 
-        // Срабатывает при наборе "help" (и на случай, если игрок введёт "рудз")
-        if (buffer.endsWith("help") || buffer.endsWith("рудз")) {
-          solved = true;
-          clearInterval(glitchInterval);
-
-          const content = document.getElementById("content");
-          content.style.color = "#ffffff";
-          content.textContent = "aHR0cHM6Ly9mZWR5YWd1cmluMjAxMC5naXRodWIuaW8vMHcwLzIuaHRtbA==";
-        }
+      // Этап 1: игрок вводит "notend"
+      if (stage === 0 && buffer.endsWith("notend")) {
+        stage = 1;
+        buffer = "";
+        textEl.textContent = "ладно тип ты уже всех задолбал иди Работай иУда чертов Дурачок может каки не Знают?";
+      }
+      // Этап 2: игрок переводит раскладку РУДЗ -> "help"
+      else if (stage === 1 && buffer.endsWith("help")) {
+        stage = 2;
+        buffer = "";
+        textEl.textContent = "aHR0cHM6Ly9mZWR5YWd1cmluMjAxMC5naXRodWIuaW8vMHcwLzIuaHRtbA==";
       }
     });
   </script>
 
 </body>
 </html>
-
