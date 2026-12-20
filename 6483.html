@@ -1,1 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0w0</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
 
+    body {
+      margin: 0;
+      height: 100vh;
+      background-color: #041368;
+      background-image: url("stars.jpg");
+      background-size: cover;
+      background-position: center;
+      overflow: hidden;
+      font-family: "Courier Prime", "Courier New", monospace;
+      color: #ffffff;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ui {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 10;
+      background: rgba(2, 8, 35, 0.75);
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    input {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 6px 12px;
+      text-align: center;
+      outline: none;
+      width: 160px;
+    }
+
+    button {
+      background: #ffffff;
+      border: none;
+      color: #041368;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      padding: 6px 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #cbd8ff;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="sky"></canvas>
+
+  <div class="ui">
+    <input type="text" id="ans" placeholder="..." autocomplete="off">
+    <button onclick="check()">Ввод</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
+
+    let w, h;
+    let mouse = { x: -1000, y: -1000 };
+
+    // Координаты 7 главных звёзд Ориона (в долях от размера области)
+    const orionPoints = [
+      { id: "betelgeuse", x: 0.25, y: 0.15 }, // 0: левое плечо
+      { id: "bellatrix",  x: 0.75, y: 0.22 }, // 1: правое плечо
+      { id: "alnitak",    x: 0.42, y: 0.50 }, // 2: пояс (левая)
+      { id: "alnilam",    x: 0.50, y: 0.53 }, // 3: пояс (центр)
+      { id: "mintaka",    x: 0.58, y: 0.56 }, // 4: пояс (правая)
+      { id: "saiph",      x: 0.28, y: 0.88 }, // 5: левая нога
+      { id: "rigel",      x: 0.78, y: 0.85 }  // 6: правая нога
+    ];
+
+    // Линии соединения звёзд Ориона
+    const connections = [, // плечи, // левый бок, // правый бок, [3, 4], // пояс из 3 звёзд, // левая нога, // правая нога
+      [5, 6]  // низ
+    ];
+
+    // Случайное смещение области созвездия при загрузке (чтобы каждый раз не в центре)
+    const offsetX = 0.25 + Math.random() * 0.45;
+    const offsetY = 0.18 + Math.random() * 0.42;
+    const scale = 0.26; // размер созвездия на экране
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener("resize", resize);
+    resize();
+
+    window.addEventListener("mousemove", (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+
+    window.addEventListener("touchmove", (e) => {
+      if (e.touches.length > 0) {
+        mouse.x = e.touches[0].clientX;
+        mouse.y = e.touches[0].clientY;
+      }
+    });
+
+    function getStarPos(p) {
+      const size = Math.min(w, h) * scale;
+      return {
+        x: w * offsetX + (p.x - 0.5) * size,
+        y: h * offsetY + (p.y - 0.5) * size
+      };
+    }
+
+    function draw(time) {
+      ctx.clearRect(0, 0, w, h);
+
+      const stars = orionPoints.map(getStarPos);
+
+      // Рисуем линии созвездия, только если курсор рядом (эффект "фонарика")
+      connections.forEach(([i, j]) => {
+        const a = stars[i];
+        const b = stars[j];
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
+        const dist = Math.hypot(mouse.x - midX, mouse.y - midY);
+
+        if (dist < 140) {
+          const alpha = (1 - dist / 140) * 0.65;
+          ctx.strokeStyle = `rgba(160, 215, 255, ${alpha})`;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      });
+
+      // Рисуем 7 звёзд Ориона (маскируются под фон, но слегка пульсируют)
+      const pulse = 0.55 + Math.sin(time * 0.003) * 0.35;
+
+      stars.forEach((s) => {
+        const dist = Math.hypot(mouse.x - s.x, mouse.y - s.y);
+        const hoverBoost = dist < 140 ? (1 - dist / 140) * 0.5 : 0;
+
+        ctx.fillStyle = `rgba(235, 245, 255, ${Math.min(1, pulse + hoverBoost)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    requestAnimationFrame(draw);
+
+    function check() {
+      const val = document.getElementById("ans").value.trim().toLowerCase();
+      if (val === "орион" || val === "orion") {
+        // Имя страницы 2-го этапа:
+        window.location.href = "orion.html";
+      } else {
+        document.getElementById("ans").value = "";
+      }
+    }
+
+    document.getElementById("ans").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") check();
+    });
+  </script>
+
+</body>
+</html>
