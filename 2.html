@@ -1,1 +1,98 @@
-Ну вот и конец, молодец пока!
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0w0 — Этап 2</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: "Courier Prime", "Courier New", monospace;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .cipher {
+      font-size: 18px;
+      line-height: 1.7;
+      letter-spacing: 0.5px;
+      margin-bottom: 28px;
+    }
+
+    .box {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      background: #000000;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 18px;
+      padding: 8px 14px;
+      text-align: center;
+      width: 140px;
+      outline: none;
+    }
+
+    button {
+      background: #ffffff;
+      border: 1px solid #ffffff;
+      color: #000000;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 8px 18px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #cccccc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cipher">
+    Яуьъюоя лнодуя нмъпъсг,<br>
+    Фцоцуур Фячцтцор шмщм.<br>
+    Сят пртршъм мрм пцоцъо,<br>
+    Змр ецнру л съъ э хэрнмъ.
+  </div>
+
+  <div class="box">
+    <input type="text" id="ans" placeholder="..." autocomplete="off">
+    <button onclick="check()">Ввод</button>
+  </div>
+
+  <script>
+    function check() {
+      const val = document.getElementById("ans").value.trim().toLowerCase();
+      if (val === "log" || val === "логарифм") {
+        // Имя следующей страницы после разгадки log:
+        window.location.href = "log.html";
+      } else {
+        document.getElementById("ans").value = "";
+      }
+    }
+
+    document.getElementById("ans").addEventListener("keydown", function(e) {
+      if (e.key === "Enter") check();
+    });
+  </script>
+
+</body>
+</html>
+
