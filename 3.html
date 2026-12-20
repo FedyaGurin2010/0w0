@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>3 // DOORS</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body, html {
+            width: 100%; height: 100%;
+            background: #000000;
+            color: #ffffff;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Главный экран с дверьми */
+        #doors {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 60px;
+            background: #000000;
+            z-index: 1;
+        }
+        .door-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            transition: transform 0.15s, filter 0.15s;
+        }
+        .door-btn:hover {
+            transform: scale(1.04);
+            filter: brightness(1.25);
+        }
+        .door-btn img {
+            display: block;
+            width: 150px;
+            height: 300px;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        /* Общие оверлеи */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 10;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .overlay.active { display: flex; }
+
+        /* Скример */
+        #scary {
+            z-index: 999;
+            cursor: default;
+        }
+        #scary img {
+            width: 100vw;
+            height: 100vh;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+
+        /* Пазл */
+        #puzzle {
+            z-index: 20;
+        }
+        #puzzle-wrap {
+            display: flex;
+            width: 400px;
+            height: 500px;
+            border: 1px solid #444;
+            background: #000;
+            overflow: hidden;
+        }
+        .piece {
+            position: relative;
+            width: 25%;
+            height: 100%;
+            overflow: hidden;
+            cursor: pointer;
+            border-right: 1px solid rgba(255,255,255,0.15);
+            outline: 2px solid transparent;
+        }
+        .piece:last-child { border-right: none; }
+        .piece.selected { outline: 2px solid #ffffff; }
+        .piece img {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 400%;
+            max-width: none;
+            object-fit: cover;
+            image-rendering: pixelated;
+            pointer-events: auto;
+        }
+
+        /* Замок */
+        #lock {
+            z-index: 20;
+        }
+        .lock-box {
+            border: 1px solid #ffffff;
+            padding: 28px 34px;
+            background: #000;
+            text-align: center;
+        }
+        .lock-box h2 {
+            font-size: 16px;
+            letter-spacing: 2px;
+            margin-bottom: 16px;
+            font-weight: normal;
+            color: #cccccc;
+        }
+        #code-input {
+            background: #000;
+            border: 1px solid #fff;
+            color: #fff;
+            padding: 10px;
+            font-size: 24px;
+            letter-spacing: 12px;
+            width: 150px;
+            text-align: center;
+            font-family: inherit;
+            outline: none;
+        }
+        #lock-btn {
+            margin-top: 14px;
+            background: #fff;
+            color: #000;
+            border: none;
+            padding: 8px 20px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+        #lock-btn:hover { background: #ccc; }
+        #lock-status {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #ff5555;
+            min-height: 18px;
+        }
+
+        /* HIDE.png */
+        #hide {
+            z-index: 30;
+        }
+        #hide img {
+            max-width: 96vw;
+            max-height: 96vh;
+            object-fit: contain;
+            image-rendering: pixelated;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Три двери -->
+    <div id="doors">
+        <button class="door-btn" onclick="openDoor(1)">
+            <img src="door.png" alt="">
+        </button>
+        <button class="door-btn" onclick="openDoor(2)">
+            <img src="door.png" alt="">
+        </button>
+        <button class="door-btn" onclick="openDoor(3)">
+            <img src="door.png" alt="">
+        </button>
+    </div>
+
+    <!-- Скример (1-я дверь) -->
+    <div id="scary" class="overlay">
+        <img src="scary.png" alt="">
+    </div>
+
+    <!-- Пазл (2-я дверь) -->
+    <div id="puzzle" class="overlay">
+        <div id="puzzle-wrap"></div>
+    </div>
+
+    <!-- Замок (3-я дверь) -->
+    <div id="lock" class="overlay">
+        <div class="lock-box">
+            <h2>ВВЕДИТЕ КОД</h2>
+            <input type="text" id="code-input" maxlength="4" inputmode="numeric" placeholder="0000"
+                   onkeydown="if(event.key==='Enter') checkCode()">
+            <br>
+            <button id="lock-btn" onclick="checkCode()">ОТКРЫТЬ</button>
+            <div id="lock-status"></div>
+        </div>
+    </div>
+
+    <!-- HIDE.png -->
+    <div id="hide" class="overlay">
+        <img src="HIDE.png" alt="">
+    </div>
+
+    <script>
+        // ---------- Двери ----------
+        function openDoor(n) {
+            if (n === 1) {
+                document.getElementById('scary').classList.add('active');
+            } else if (n === 2) {
+                buildPuzzle();
+                document.getElementById('puzzle').classList.add('active');
+            } else if (n === 3) {
+                document.getElementById('lock').classList.add('active');
+                setTimeout(() => document.getElementById('code-input').focus(), 50);
+            }
+        }
+
+        // ---------- Пазл из 4 полосок ----------
+        const PUZZLE_SRC = 'Nzc3MQ==.png';
+        let piecesOrder = [0, 1, 2, 3];
+        let selectedPos = -1;
+
+        function buildPuzzle() {
+            const wrap = document.getElementById('puzzle-wrap');
+            wrap.innerHTML = '';
+            selectedPos = -1;
+
+            for (let pos = 0; pos < 4; pos++) {
+                const piece = document.createElement('div');
+                piece.className = 'piece';
+                piece.dataset.pos = pos;
+
+                const img = document.createElement('img');
+                img.src = PUZZLE_SRC;
+                img.alt = '';
+                img.style.left = `-${piecesOrder[pos] * 100}%`;
+
+                piece.appendChild(img);
+                piece.addEventListener('click', () => onPieceClick(pos));
+                wrap.appendChild(piece);
+            }
+        }
+
+        function onPieceClick(pos) {
+            if (selectedPos === -1) {
+                selectedPos = pos;
+                highlightSelected();
+                return;
+            }
+            if (selectedPos === pos) {
+                selectedPos = -1;
+                highlightSelected();
+                return;
+            }
+
+            const tmp = piecesOrder[selectedPos];
+            piecesOrder[selectedPos] = piecesOrder[pos];
+            piecesOrder[pos] = tmp;
+
+            selectedPos = -1;
+            renderPuzzleOrder();
+        }
+
+        function highlightSelected() {
+            document.querySelectorAll('.piece').forEach((el, i) => {
+                el.classList.toggle('selected', i === selectedPos);
+            });
+        }
+
+        function renderPuzzleOrder() {
+            document.querySelectorAll('.piece').forEach((piece, pos) => {
+                const img = piece.querySelector('img');
+                img.style.left = `-${piecesOrder[pos] * 100}%`;
+            });
+            highlightSelected();
+        }
+
+        // ---------- Замок ----------
+        async function checkCode() {
+            const val = document.getElementById('code-input').value.trim();
+            const status = document.getElementById('lock-status');
+
+            if (!/^\d{4}$/.test(val)) {
+                status.innerText = '4 ЦИФРЫ';
+                return;
+            }
+
+            if (val === '7771') {
+                status.innerText = '';
+                document.getElementById('lock').classList.remove('active');
+                document.getElementById('hide').classList.add('active');
+            } else {
+                status.innerText = 'НЕВЕРНО';
+                setTimeout(() => { status.innerText = ''; }, 1500);
+            }
+        }
+    </script>
+</body>
+</html>
