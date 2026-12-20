@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>0w0</title>
+  <title>0w0 — Этап 2</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
@@ -33,6 +33,7 @@
     .box {
       display: flex;
       gap: 10px;
+      justify-content: center;
     }
 
     input {
@@ -61,38 +62,65 @@
     button:hover {
       background: #cccccc;
     }
+
+    a {
+      display: inline-block;
+      color: #ffffff;
+      font-size: 20px;
+      text-decoration: underline;
+      margin-bottom: 28px;
+    }
   </style>
 </head>
 <body>
 
-  <div class="cipher">
-    Яуьъюоя лфодуя нмъпъсг,<br>
-    Фцоцуур Фячцтцор шыщм.<br>
-    Сят пртршъм мрм поцщт,<br>
-    Змр зцнур л същ э йэрнмъ.
-  </div>
+  <div id="stage">
+    <div class="cipher">
+      Яуьъюоя лфодуя нмъпъсг,<br>
+      Фцоцуур Фячцтцор шыщм.<br>
+      Сят пртршъм мрм поцщт,<br>
+      Змр зцнур л същ э йэрнмъ.
+    </div>
 
-  <div class="box">
-    <input type="text" id="ans" placeholder="..." autocomplete="off">
-    <button onclick="check()">Ввод</button>
+    <div class="box">
+      <input type="text" id="ans" placeholder="..." autocomplete="off">
+      <button onclick="checkLog()">Ввод</button>
+    </div>
   </div>
 
   <script>
-    function check() {
+    function checkLog() {
       const val = document.getElementById("ans").value.trim().toLowerCase();
       if (val === "log" || val === "логарифм") {
-        // Имя следующей страницы после разгадки log:
-        window.location.href = "log.html";
+        const url = "https://www.youtube.com/watch?v=J4VbzKf4918";
+        document.getElementById("stage").innerHTML = `
+          <a href="${url}" target="_blank">${url}</a>
+          <div class="box">
+            <input type="text" id="count" maxlength="2" placeholder="00" autocomplete="off">
+            <button onclick="checkCount()">Ввод</button>
+          </div>
+        `;
+        document.getElementById("count").addEventListener("keydown", function(e) {
+          if (e.key === "Enter") checkCount();
+        });
       } else {
         document.getElementById("ans").value = "";
       }
     }
 
+    function checkCount() {
+      const num = document.getElementById("count").value.trim();
+      if (num === "23") {
+        window.location.href = "23.html";
+      } else {
+        document.getElementById("count").value = "";
+      }
+    }
+
     document.getElementById("ans").addEventListener("keydown", function(e) {
-      if (e.key === "Enter") check();
+      if (e.key === "Enter") checkLog();
     });
   </script>
 
 </body>
 </html>
-
