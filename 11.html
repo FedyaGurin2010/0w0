@@ -21,9 +21,10 @@
       text-align: center;
       padding: 24px;
       box-sizing: border-box;
+      overflow: hidden;
     }
 
-    img {
+    img#planets {
       max-width: 100%;
       max-height: 60vh;
       height: auto;
@@ -70,6 +71,19 @@
     button:hover {
       background: #cccccc;
     }
+
+    /* Финальная картинка EeEND.png */
+    #final-end {
+      display: none;
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: contain;
+      background: #000000;
+      image-rendering: pixelated;
+      z-index: 100;
+    }
   </style>
 </head>
 <body>
@@ -88,7 +102,71 @@
     <button onclick="check()">Ввод</button>
   </div>
 
+  <img id="final-end" src="EeEND.png" alt="">
+
   <script>
+    let musicPlaying = false;
+
+    // Встроенная мелодия музыкальной шкатулки (Web Audio API)
+    function playMusicBox() {
+      if (musicPlaying) return;
+      musicPlaying = true;
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+
+      // Нежная минорная колыбельная шкатулки (частоты в Гц)
+      const melody = [
+        659.25, 783.99, 987.77, 1318.51, // E5 G5 B5 E6
+        1174.66, 987.77, 783.99, 659.25, // D6 B5 G5 E5
+        587.33, 739.99, 880.00, 1174.66, // D5 F#5 A5 D6
+        987.77, 783.99, 659.25, 493.88   // B5 G5 E5 B4
+      ];
+
+      let step = 0;
+
+      function playNote() {
+        const now = ctx.currentTime;
+        const freq = melody[step % melody.length];
+
+        // Основной звонкий тон шкатулки
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+
+        // Лёгкий обертон для эффекта металлического язычка
+        const overtone = ctx.createOscillator();
+        const overGain = ctx.createGain();
+        overtone.type = "triangle";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.4);
+
+        overGain.gain.setValueAtTime(0.001, now);
+        overGain.gain.linearRampToValueAtTime(0.03, now + 0.01);
+        overGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.45);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        overtone.connect(overGain);
+        overGain.connect(ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.45);
+        overtone.start(now);
+        overtone.stop(now + 0.5);
+
+        step++;
+      }
+
+      playNote();
+      setInterval(playNote, 520);
+    }
+
     function check() {
       const input = document.getElementById("ans");
       const val = input.value.trim();
@@ -100,7 +178,9 @@
       } else if (val === "8756") {
         document.getElementById("planets").style.display = "none";
         document.getElementById("input-box").style.display = "none";
-        document.getElementById("poem").innerHTML = "0w0<br><br>КОНЕЦ.";
+        document.getElementById("poem").style.display = "none";
+        document.getElementById("final-end").style.display = "block";
+        playMusicBox();
       } else {
         input.value = "";
       }
