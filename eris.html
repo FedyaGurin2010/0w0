@@ -1,1 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0w0 — Этап 3</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
+    body {
+      margin: 0;
+      height: 100vh;
+      background-color: #000000;
+      color: #ffffff;
+      font-family: "Courier Prime", "Courier New", monospace;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #dvd-box {
+      position: absolute;
+      top: 50px;
+      left: 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 12px;
+      background: #000000;
+      border: 1px solid #333333;
+    }
+
+    #dvd-box img {
+      width: 280px;
+      height: auto;
+      display: block;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+    }
+
+    input {
+      flex: 1;
+      background: #000000;
+      border: 1px solid #ffffff;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 6px 10px;
+      text-align: center;
+      outline: none;
+    }
+
+    button {
+      background: #ffffff;
+      border: 1px solid #ffffff;
+      color: #000000;
+      font-family: inherit;
+      font-size: 15px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #cccccc;
+    }
+
+    #final-link {
+      display: none;
+      color: #ffffff;
+      font-size: 20px;
+      text-decoration: underline;
+      text-align: center;
+      padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="dvd-box">
+    <img src="end.png" alt="">
+    <div class="input-row">
+      <input type="text" id="ans" maxlength="4" placeholder="..." autocomplete="off">
+      <button onclick="check()">Ввод</button>
+    </div>
+  </div>
+
+  <a id="final-link" href="3.html">https://github.io</a>
+
+  <script>
+    const box = document.getElementById("dvd-box");
+    const input = document.getElementById("ans");
+    const finalLink = document.getElementById("final-link");
+
+    let x = 60;
+    let y = 60;
+    let vx = 2.4;
+    let vy = 2.1;
+    let paused = false;
+    let solved = false;
+
+    box.addEventListener("mouseenter", () => { paused = true; });
+    box.addEventListener("mouseleave", () => {
+      if (document.activeElement !== input) paused = false;
+    });
+    input.addEventListener("blur", () => { paused = false; });
+
+    function animate() {
+      if (!paused && !solved) {
+        const rect = box.getBoundingClientRect();
+        const maxX = window.innerWidth - rect.width;
+        const maxY = window.innerHeight - rect.height;
+
+        x += vx;
+        y += vy;
+
+        if (x <= 0) {
+          x = 0;
+          vx = Math.abs(vx);
+        } else if (x >= maxX) {
+          x = maxX;
+          vx = -Math.abs(vx);
+        }
+
+        if (y <= 0) {
+          y = 0;
+          vy = Math.abs(vy);
+        } else if (y >= maxY) {
+          y = maxY;
+          vy = -Math.abs(vy);
+        }
+
+        box.style.left = x + "px";
+        box.style.top = y + "px";
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+
+    function check() {
+      const val = input.value.trim();
+      if (val === "518") {
+        solved = true;
+        box.style.display = "none";
+        finalLink.style.display = "block";
+      } else {
+        input.value = "";
+      }
+    }
+
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") check();
+    });
+  </script>
+
+</body>
+</html>
