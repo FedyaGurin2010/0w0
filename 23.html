@@ -4,9 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Весёлая математика! ☀️</title>
-  <link rel="preconnect" href="https://googleapis.com">
-  <link rel="preconnect" href="https://gstatic.com" crossorigin>
-  <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -17,7 +14,7 @@
       margin: 0;
       min-height: 100vh;
       background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
-      font-family: 'Nunito', sans-serif;
+      font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
       color: #2b3a67;
       display: flex;
       justify-content: center;
@@ -39,7 +36,6 @@
       position: relative;
     }
 
-    /* Прыгающий жёлтый шарик */
     .mascot-area {
       display: flex;
       flex-direction: column;
@@ -70,7 +66,7 @@
     .ball.cipher-face {
       font-size: 13px;
       line-height: 1.25;
-      font-family: "Courier Prime", monospace;
+      font-family: "Courier New", Courier, monospace;
       color: #111111;
     }
 
@@ -93,7 +89,6 @@
       100% { transform: scale(0.7); opacity: 0.08; }
     }
 
-    /* Игровая зона */
     .quiz-area {
       flex: 1;
       display: flex;
@@ -106,6 +101,7 @@
       align-items: center;
       margin-bottom: 18px;
       font-size: 18px;
+      font-weight: bold;
     }
 
     .hearts {
@@ -166,7 +162,6 @@
       transform: scale(0.98);
     }
 
-    /* Скример и глитч */
     #flash-scary {
       display: none;
       position: fixed;
@@ -198,14 +193,13 @@
       border-radius: 0 !important;
     }
 
-    /* Финальный чёрный экран с шифром */
     #blackout {
       display: none;
       position: fixed;
       inset: 0;
       background: #000000;
       color: #ffffff;
-      font-family: "Courier Prime", monospace;
+      font-family: "Courier New", Courier, monospace;
       font-size: 24px;
       justify-content: center;
       align-items: center;
@@ -243,13 +237,13 @@
   <div id="blackout">попа</div>
 
   <script>
-    let stage = 1;          // Номер этапа (1, 2, 3...)
-    let level = 1;          // Уровень внутри этапа (1..5)
-    let qIndex = 1;         // Номер примера в уровне (1..5)
-    let lives = 3;          // Жизни
-    let levelResults = [];  // История прохождения 5 уровней текущего этапа (true = без ошибок, false = была ошибка)
+    let stage = 1;
+    let level = 1;
+    let qIndex = 1;
+    let lives = 3;
+    let levelResults = [];
     let levelHadError = false;
-    let cipherLevel = 0;    // На каком уровне показать шифр Цезаря
+    let cipherLevel = 0;
     let cipherShown = false;
     let cipherTimer = null;
     let currentAnswer = 0;
@@ -274,7 +268,6 @@
       heartsEl.textContent = "♥".repeat(lives) + "♡".repeat(3 - lives);
     }
 
-    // Показ шифра на мордочке шарика ровно на 5 секунд на случайном уровне этапов >= 2
     function triggerCipherFace() {
       cipherShown = true;
       ballEl.classList.add("cipher-face");
@@ -295,32 +288,27 @@
       let ans = 0;
 
       if (level === 1) {
-        // 1. Сложение (+)
         const a = rand(2 * hard, 15 * hard);
         const b = rand(2 * hard, 15 * hard);
         ans = a + b;
         text = `${a} + ${b} = ?`;
       } else if (level === 2) {
-        // 2. Вычитание (-)
         const b = rand(2 * hard, 12 * hard);
         const a = b + rand(2 * hard, 15 * hard);
         ans = a - b;
         text = `${a} - ${b} = ?`;
       } else if (level === 3) {
-        // 3. Умножение (*)
         const a = rand(2, 6 + hard * 2);
         const b = rand(2, 6 + hard * 2);
         ans = a * b;
         text = `${a} × ${b} = ?`;
       } else if (level === 4) {
-        // 4. Умножение и сложение (* и +)
         const a = rand(2, 5 + hard);
         const b = rand(2, 5 + hard);
         const c = rand(1, 10 * hard);
         ans = a * b + c;
         text = `${a} × ${b} + ${c} = ?`;
       } else {
-        // 5. Умножение и вычитание (* и -)
         const a = rand(3, 6 + hard);
         const b = rand(3, 6 + hard);
         const c = rand(1, a * b - 1);
@@ -331,7 +319,6 @@
       currentAnswer = ans;
       problemEl.textContent = text;
 
-      // Генерируем 4 уникальных варианта ответа
       const choices = new Set([ans]);
       while (choices.size < 4) {
         const delta = rand(-8, 8);
@@ -369,3 +356,114 @@
       lives = 3;
       levelResults = [];
       levelHadError = false;
+      cipherShown = false;
+      cipherLevel = stage >= 2 ? rand(1, 5) : 0;
+
+      updateHUD();
+      generateProblem();
+
+      if (stage >= 2 && level === cipherLevel && !cipherShown) {
+        triggerCipherFace();
+      }
+    }
+
+    function runHorrorEnding() {
+      locked = true;
+      clearTimeout(cipherTimer);
+
+      const flash = document.getElementById("flash-scary");
+      const wrap = document.getElementById("wrap");
+
+      flash.style.display = "block";
+
+      setTimeout(() => {
+        flash.style.display = "none";
+        document.body.style.background = "#1a0000";
+        wrap.classList.add("glitching");
+        ballEl.textContent = "X_X";
+        problemEl.textContent = "ОШИБКА 666";
+
+        setTimeout(() => {
+          wrap.classList.remove("glitching");
+          document.body.style.background = "#000000";
+          document.getElementById("shadow").style.display = "none";
+
+          ballEl.classList.remove("cipher-face");
+          ballEl.classList.add("frozen-scary");
+          problemEl.classList.add("frozen-scary");
+          optBtns.forEach((b) => b.classList.add("frozen-scary"));
+
+          setTimeout(() => {
+            wrap.style.display = "none";
+            document.getElementById("blackout").style.display = "flex";
+          }, 1600);
+        }, 1200);
+      }, 180);
+    }
+
+    optBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (locked) return;
+
+        const picked = Number(btn.textContent);
+
+        if (picked === currentAnswer) {
+          if (!ballEl.classList.contains("cipher-face")) {
+            ballEl.textContent = "^◡^";
+          }
+          qIndex++;
+
+          if (qIndex > 5) {
+            levelResults.push(!levelHadError);
+            levelHadError = false;
+            level++;
+            qIndex = 1;
+
+            if (level > 5) {
+              if (
+                stage >= 2 &&
+                levelResults[0] === true &&
+                levelResults[1] === true &&
+                levelResults[2] === false &&
+                levelResults[3] === false &&
+                levelResults[4] === true
+              ) {
+                runHorrorEnding();
+                return;
+              }
+
+              startNewStage(stage + 1);
+              return;
+            }
+
+            if (stage >= 2 && level === cipherLevel && !cipherShown) {
+              triggerCipherFace();
+            }
+          }
+
+          updateHUD();
+          generateProblem();
+        } else {
+          lives--;
+          levelHadError = true;
+
+          if (!ballEl.classList.contains("cipher-face")) {
+            ballEl.textContent = "•︵•";
+          }
+
+          if (lives <= 0) {
+            resetToStageOne();
+          } else {
+            updateHUD();
+            generateProblem();
+          }
+        }
+      });
+    });
+
+    updateHUD();
+    generateProblem();
+  </script>
+
+</body>
+</html>
