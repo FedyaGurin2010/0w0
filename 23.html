@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Весёлая математика! ☀️</title>
+  <title>Весёлая математика для малышей! ☀️</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&family=Courier+Prime&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -16,9 +16,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: linear-gradient(180deg, #74b9ff 0%, #81ecec 65%, #55efc4 65%, #00b894 100%);
+      background: linear-gradient(180deg, #56ccf2 0%, #9be7ff 68%, #7bed9f 68%, #2ed573 100%);
       font-family: 'Nunito', sans-serif;
-      color: #2d3436;
+      color: #2f3542;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -26,111 +26,102 @@
       position: relative;
     }
 
-    /* Мультяшные облака и солнышко */
     .sun {
       position: fixed;
       top: 28px;
       right: 40px;
       width: 90px;
       height: 90px;
-      background: radial-gradient(circle, #ffeaa7, #fdcb6e);
+      background: radial-gradient(circle, #fff200 40%, #ff9f1a 100%);
       border-radius: 50%;
-      box-shadow: 0 0 40px #ffeaa7;
+      box-shadow: 0 0 40px #fff200;
       animation: sunPulse 3s infinite alternate ease-in-out;
-      z-index: 0;
+      z-index: 1;
     }
 
     @keyframes sunPulse {
       0% { transform: scale(1); }
-      100% { transform: scale(1.08); }
+      100% { transform: scale(1.1); }
     }
 
     .cloud {
       position: fixed;
-      background: rgba(255, 255, 255, 0.85);
+      background: #ffffff;
       border-radius: 50px;
-      z-index: 0;
+      opacity: 0.9;
+      z-index: 1;
     }
+
     .cloud::before, .cloud::after {
       content: '';
       position: absolute;
-      background: inherit;
+      background: #ffffff;
       border-radius: 50%;
     }
-    .c1 { width: 130px; height: 42px; top: 12%; left: 8%; animation: floatCloud 22s linear infinite; }
-    .c1::before { width: 56px; height: 56px; top: -28px; left: 20px; }
-    .c1::after { width: 42px; height: 42px; top: -18px; left: 65px; }
 
-    .c2 { width: 160px; height: 50px; top: 22%; left: 68%; animation: floatCloud 28s linear infinite reverse; }
-    .c2::before { width: 70px; height: 70px; top: -35px; left: 26px; }
-    .c2::after { width: 50px; height: 50px; top: -22px; left: 84px; }
+    .cloud1 {
+      width: 140px;
+      height: 46px;
+      top: 60px;
+      left: -160px;
+      animation: floatCloud 28s linear infinite;
+    }
+
+    .cloud1::before { width: 65px; height: 65px; top: -32px; left: 20px; }
+    .cloud1::after { width: 50px; height: 50px; top: -22px; right: 20px; }
+
+    .cloud2 {
+      width: 110px;
+      height: 36px;
+      top: 140px;
+      left: -140px;
+      animation: floatCloud 38s linear infinite 10s;
+    }
+
+    .cloud2::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+    .cloud2::after { width: 40px; height: 40px; top: -18px; right: 15px; }
 
     @keyframes floatCloud {
-      0% { transform: translateX(-20px); }
-      50% { transform: translateX(35px); }
-      100% { transform: translateX(-20px); }
+      0% { transform: translateX(0); }
+      100% { transform: translateX(calc(100vw + 350px)); }
     }
 
-    /* Кнопка звука */
-    .sound-btn {
-      position: fixed;
-      top: 20px;
-      left: 20px;
-      background: #ffffff;
-      border: 3px solid #0984e3;
-      color: #0984e3;
-      border-radius: 50px;
-      padding: 8px 16px;
-      font-family: inherit;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      z-index: 20;
-      box-shadow: 0 4px 0 #0984e3;
-    }
-    .sound-btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #0984e3;
-    }
-
-    /* Игровая карточка */
     .game-wrap {
       display: flex;
       align-items: center;
       gap: 44px;
       background: #ffffff;
-      padding: 34px 44px;
+      padding: 36px 46px;
       border-radius: 34px;
-      border: 6px solid #ffeaa7;
-      box-shadow: 0 16px 0 rgba(0, 184, 148, 0.35), 0 22px 40px rgba(0, 0, 0, 0.15);
+      border: 6px solid #ffdd59;
+      box-shadow: 0 18px 0 #f7b731, 0 25px 40px rgba(0, 0, 0, 0.18);
       max-width: 840px;
       width: 92%;
       position: relative;
       z-index: 5;
     }
 
-    /* Прыгающий жёлтый шарик */
     .mascot-area {
       display: flex;
       flex-direction: column;
       align-items: center;
-      min-width: 185px;
+      min-width: 170px;
     }
 
     .ball {
-      width: 145px;
-      height: 145px;
-      background: radial-gradient(circle at 35% 28%, #fff9c4, #ffee58 55%, #fbc02d 90%, #f57f17);
-      border: 4px solid #f9a825;
+      width: 135px;
+      height: 135px;
+      background: radial-gradient(circle at 35% 30%, #fff200, #ffd32a 65%, #ffa801);
       border-radius: 50%;
+      border: 4px solid #ff9f1a;
       display: flex;
       justify-content: center;
       align-items: center;
       font-size: 38px;
       font-weight: 900;
-      color: #4e342e;
-      box-shadow: inset -6px -8px 0 rgba(245, 127, 23, 0.25);
-      animation: bounce 0.75s infinite alternate ease-in-out;
+      color: #3d3d3d;
+      box-shadow: 0 10px 20px rgba(255, 168, 1, 0.35);
+      animation: bounce 0.7s infinite alternate ease-in-out;
       text-align: center;
       padding: 10px;
       overflow: hidden;
@@ -147,24 +138,23 @@
 
     @keyframes bounce {
       0% { transform: translateY(0) scale(1.05, 0.95); }
-      100% { transform: translateY(-30px) scale(0.95, 1.05); }
+      100% { transform: translateY(-26px) scale(0.95, 1.05); }
     }
 
     .shadow {
-      width: 95px;
+      width: 90px;
       height: 16px;
-      background: rgba(0, 0, 0, 0.14);
+      background: rgba(0, 0, 0, 0.12);
       border-radius: 50%;
       margin-top: 8px;
-      animation: shadowScale 0.75s infinite alternate ease-in-out;
+      animation: shadowScale 0.7s infinite alternate ease-in-out;
     }
 
     @keyframes shadowScale {
-      0% { transform: scale(1.12); opacity: 0.24; }
-      100% { transform: scale(0.68); opacity: 0.08; }
+      0% { transform: scale(1.1); opacity: 0.22; }
+      100% { transform: scale(0.7); opacity: 0.08; }
     }
 
-    /* Правая часть */
     .quiz-area {
       flex: 1;
       display: flex;
@@ -176,38 +166,36 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
-      font-size: 19px;
-      font-weight: 900;
-      color: #0984e3;
+      font-size: 20px;
+      color: #3867d6;
     }
 
     .hearts {
-      color: #ff4757;
-      font-size: 26px;
+      color: #ff3f34;
+      font-size: 28px;
       letter-spacing: 4px;
     }
 
     .progress {
-      font-size: 15px;
-      color: #636e72;
-      margin-bottom: 12px;
-      font-weight: 700;
+      font-size: 16px;
+      color: #808e9b;
+      margin-bottom: 14px;
     }
 
     .problem {
       font-size: 46px;
       font-weight: 900;
-      background: #fff9db;
-      border: 4px dashed #ffd43b;
-      color: #2d3436;
+      background: #f1f2f6;
+      border: 4px dashed #ced6e0;
       padding: 20px;
       border-radius: 22px;
       text-align: center;
-      margin-bottom: 22px;
+      margin-bottom: 24px;
       min-height: 104px;
       display: flex;
       justify-content: center;
       align-items: center;
+      color: #2f3542;
       background-size: cover;
       background-position: center;
     }
@@ -227,26 +215,19 @@
       font-size: 28px;
       font-weight: 900;
       cursor: pointer;
-      transition: transform 0.08s;
+      transition: transform 0.1s;
       background-size: cover;
       background-position: center;
     }
 
-    .opt-btn:nth-child(1) { background-color: #ff6b6b; box-shadow: 0 6px 0 #ee5253; }
-    .opt-btn:nth-child(2) { background-color: #1dd1a1; box-shadow: 0 6px 0 #10ac84; }
-    .opt-btn:nth-child(3) { background-color: #54a0ff; box-shadow: 0 6px 0 #2e86de; }
-    .opt-btn:nth-child(4) { background-color: #ff9f43; box-shadow: 0 6px 0 #ee5a24; }
+    .opt-btn:nth-child(1) { background-color: #ff5e57; box-shadow: 0 6px 0 #ff3f34; }
+    .opt-btn:nth-child(2) { background-color: #0fbcf9; box-shadow: 0 6px 0 #00a8ff; }
+    .opt-btn:nth-child(3) { background-color: #0be881; box-shadow: 0 6px 0 #05c46b; }
+    .opt-btn:nth-child(4) { background-color: #ffa801; box-shadow: 0 6px 0 #ff793f; }
 
-    .opt-btn:hover {
-      filter: brightness(1.06);
-    }
+    .opt-btn:hover { transform: translateY(-2px); }
+    .opt-btn:active { transform: translateY(4px); box-shadow: none; }
 
-    .opt-btn:active {
-      transform: translateY(4px);
-      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
-    }
-
-    /* Скример и глитч */
     #flash-scary {
       display: none;
       position: fixed;
@@ -259,16 +240,16 @@
     }
 
     .glitching {
-      animation: shake 0.07s infinite;
-      filter: invert(1) contrast(280%) hue-rotate(150deg);
+      animation: shake 0.08s infinite;
+      filter: invert(1) contrast(250%) hue-rotate(140deg);
     }
 
     @keyframes shake {
-      0% { transform: translate(7px, -5px) skewX(6deg); }
-      25% { transform: translate(-9px, 7px) skewX(-7deg); }
-      50% { transform: translate(8px, 6px) skewY(4deg); }
-      75% { transform: translate(-7px, -7px) skewX(5deg); }
-      100% { transform: translate(5px, 4px); }
+      0% { transform: translate(6px, -4px) skewX(5deg); }
+      25% { transform: translate(-8px, 6px) skewX(-6deg); }
+      50% { transform: translate(7px, 5px) skewY(3deg); }
+      75% { transform: translate(-6px, -6px) skewX(4deg); }
+      100% { transform: translate(4px, 3px); }
     }
 
     .frozen-scary {
@@ -277,11 +258,10 @@
       color: transparent !important;
       animation: none !important;
       border-radius: 0 !important;
-      border-color: #000000 !important;
+      border: none !important;
       box-shadow: none !important;
     }
 
-    /* Финальный чёрный экран с шифром */
     #blackout {
       display: none;
       position: fixed;
@@ -299,11 +279,9 @@
 </head>
 <body>
 
-  <div class="sun"></div>
-  <div class="cloud c1"></div>
-  <div class="cloud c2"></div>
-
-  <button class="sound-btn" id="sound-toggle">🔊 Звук: ВКЛ</button>
+  <div class="sun" id="sun"></div>
+  <div class="cloud cloud1" id="c1"></div>
+  <div class="cloud cloud2" id="c2"></div>
 
   <img id="flash-scary" src="scary.png" alt="">
 
@@ -319,7 +297,7 @@
         <span class="hearts" id="hearts">♥♥♥</span>
       </div>
       <div class="progress" id="progress">Пример 1 из 5</div>
-      <div class="problem" id="problem">2 + 2 = ?</div>
+      <div class="problem" id="problem">1 + 1 = ?</div>
       <div class="options" id="options">
         <button class="opt-btn"></button>
         <button class="opt-btn"></button>
@@ -332,19 +310,9 @@
   <div id="blackout">попа</div>
 
   <script>
-    // Встроенный синтезатор детской музыки и звуков (Web Audio API — без внешних файлов)
     let audioCtx = null;
-    let soundEnabled = true;
-    let musicInterval = null;
-    let noteStep = 0;
-
-    // Весёлая детская мелодия (До-мажор)
-    const melody = [
-      261.63, 329.63, 392.00, 523.25,
-      392.00, 329.63, 293.66, 349.23,
-      440.00, 349.23, 329.63, 261.63,
-      293.66, 392.00, 261.63, 0
-    ];
+    let bgmInterval = null;
+    let musicStarted = false;
 
     function initAudio() {
       if (!audioCtx) {
@@ -353,65 +321,54 @@
       if (audioCtx.state === "suspended") {
         audioCtx.resume();
       }
-      if (!musicInterval) {
-        musicInterval = setInterval(() => {
-          if (!soundEnabled || locked || !audioCtx) return;
-          const freq = melody[noteStep % melody.length];
-          noteStep++;
-          if (freq > 0) {
-            playTone(freq, "triangle", 0.22, 0.045);
-          }
-        }, 360);
+      if (!musicStarted) {
+        musicStarted = true;
+        startCuteMusic();
       }
     }
 
-    function playTone(freq, type, duration, vol) {
-      if (!soundEnabled || !audioCtx) return;
+    function playTone(freq, duration, type = "sine", vol = 0.08) {
+      if (!audioCtx || audioCtx.state === "closed") return;
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
       gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
       osc.start();
       osc.stop(audioCtx.currentTime + duration);
     }
 
-    function playGoodSound() {
-      initAudio();
-      playTone(523.25, "sine", 0.14, 0.14);
-      setTimeout(() => playTone(659.25, "sine", 0.14, 0.14), 80);
-      setTimeout(() => playTone(783.99, "sine", 0.22, 0.15), 160);
-    }
-
-    function playBadSound() {
-      initAudio();
-      playTone(220.00, "sawtooth", 0.18, 0.12);
-      setTimeout(() => playTone(164.81, "sawtooth", 0.28, 0.12), 130);
-    }
-
-    function playGlitchSound() {
-      initAudio();
-      if (!soundEnabled || !audioCtx) return;
-      const interval = setInterval(() => {
+    function startCuteMusic() {
+      const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+      let noteIdx = 0;
+      bgmInterval = setInterval(() => {
         if (!locked) {
-          clearInterval(interval);
-          return;
+          playTone(melody[noteIdx], 0.35, "triangle", 0.04);
+          noteIdx = (noteIdx + 1) % melody.length;
         }
-        playTone(rand(65, 950), "sawtooth", 0.09, 0.22);
-      }, 75);
-      setTimeout(() => clearInterval(interval), 2600);
+      }, 420);
     }
 
-    document.getElementById("sound-toggle").addEventListener("click", (e) => {
-      initAudio();
-      soundEnabled = !soundEnabled;
-      e.target.textContent = soundEnabled ? "🔊 Звук: ВКЛ" : "🔇 Звук: ВЫКЛ";
-    });
+    function stopAllAudio() {
+      clearInterval(bgmInterval);
+      if (audioCtx && audioCtx.state !== "closed") {
+        audioCtx.close();
+      }
+    }
 
-    // Логика игры для 1 класса
+    function playCorrectSound() {
+      playTone(587.33, 0.12, "sine", 0.1);
+      setTimeout(() => playTone(880.00, 0.22, "sine", 0.1), 90);
+    }
+
+    function playWrongSound() {
+      playTone(220, 0.18, "sawtooth", 0.08);
+      setTimeout(() => playTone(165, 0.25, "sawtooth", 0.08), 140);
+    }
+
     let stage = 1;
     let level = 1;
     let qIndex = 1;
@@ -457,42 +414,35 @@
       }, 5000);
     }
 
-    // Примеры уровня 1 класса (очень лёгкие, счёт до 10-15)
     function generateProblem() {
-      const addMax = stage === 1 ? 5 : 9;
       let text = "";
       let ans = 0;
 
       if (level === 1) {
-        // 1. Сложение (+)
-        const a = rand(1, addMax);
-        const b = rand(1, addMax);
+        const a = rand(1, 5);
+        const b = rand(1, 5);
         ans = a + b;
         text = `${a} + ${b} = ?`;
       } else if (level === 2) {
-        // 2. Вычитание (-)
-        const b = rand(1, addMax);
-        const a = b + rand(1, addMax);
+        const b = rand(1, 5);
+        const a = b + rand(1, 5);
         ans = a - b;
         text = `${a} - ${b} = ?`;
       } else if (level === 3) {
-        // 3. Простое умножение (*)
-        const a = rand(1, stage === 1 ? 3 : 4);
-        const b = rand(2, stage === 1 ? 3 : 4);
+        const a = rand(1, 4);
+        const b = rand(2, 3);
         ans = a * b;
         text = `${a} × ${b} = ?`;
       } else if (level === 4) {
-        // 4. Умножение и сложение (* и +)
         const a = rand(1, 3);
         const b = rand(2, 3);
-        const c = rand(1, stage === 1 ? 4 : 6);
+        const c = rand(1, 4);
         ans = a * b + c;
         text = `${a} × ${b} + ${c} = ?`;
       } else {
-        // 5. Умножение и вычитание (* и -)
-        const a = rand(2, 3);
-        const b = rand(2, stage === 1 ? 3 : 4);
-        const c = rand(1, a * b - 1);
+        const a = rand(2, 4);
+        const b = rand(2, 3);
+        const c = rand(1, 3);
         ans = a * b - c;
         text = `${a} × ${b} - ${c} = ?`;
       }
@@ -551,24 +501,28 @@
     function runHorrorEnding() {
       locked = true;
       clearTimeout(cipherTimer);
-      playGlitchSound();
+
+      // Полностью вырубаем музыку и все звуки в момент скримера
+      stopAllAudio();
 
       const flash = document.getElementById("flash-scary");
       const wrap = document.getElementById("wrap");
 
+      // 1. Вспышка scary.png
       flash.style.display = "block";
 
       setTimeout(() => {
         flash.style.display = "none";
+        // 2. Глитч в полной тишине
         document.body.style.background = "#1a0000";
-        document.querySelector(".sun").style.display = "none";
-        document.querySelectorAll(".cloud").forEach(c => c.style.display = "none");
-        document.getElementById("sound-toggle").style.display = "none";
-
+        document.getElementById("sun").style.display = "none";
+        document.getElementById("c1").style.display = "none";
+        document.getElementById("c2").style.display = "none";
         wrap.classList.add("glitching");
         ballEl.textContent = "X_X";
-        problemEl.textContent = "ОШИБКА 666";
+        problemEl.textContent = "ОШИБКА";
 
+        // 3. Резкая остановка на 10 секунд в гробовой тишине (шарик, пример и ответы = scary.png)
         setTimeout(() => {
           wrap.classList.remove("glitching");
           document.body.style.background = "#000000";
@@ -579,12 +533,13 @@
           problemEl.classList.add("frozen-scary");
           optBtns.forEach((b) => b.classList.add("frozen-scary"));
 
+          // 4. Спустя ровно 10 секунд — полный чёрный экран и шифр ("попа")
           setTimeout(() => {
             wrap.style.display = "none";
             document.getElementById("blackout").style.display = "flex";
-          }, 1600);
+          }, 10000);
         }, 1200);
-      }, 180);
+      }, 200);
     }
 
     optBtns.forEach((btn) => {
@@ -595,7 +550,7 @@
         const picked = Number(btn.textContent);
 
         if (picked === currentAnswer) {
-          playGoodSound();
+          playCorrectSound();
           if (!ballEl.classList.contains("cipher-face")) {
             ballEl.textContent = "^◡^";
           }
@@ -632,7 +587,7 @@
           updateHUD();
           generateProblem();
         } else {
-          playBadSound();
+          playWrongSound();
           lives--;
           levelHadError = true;
 
