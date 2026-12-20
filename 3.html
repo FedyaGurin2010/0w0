@@ -86,12 +86,21 @@
             width: 25%;
             height: 100%;
             overflow: hidden;
-            cursor: pointer;
-            border-right: 1px solid rgba(255,255,255,0.15);
+            cursor: grab;
+            border-right: 1px solid rgba(255,255,255,0.25);
             outline: 2px solid transparent;
+            transition: outline-color 0.1s, opacity 0.1s;
         }
         .piece:last-child { border-right: none; }
-        .piece.selected { outline: 2px solid #ffffff; }
+        .piece.selected { outline-color: #ffffff; }
+        .piece.dragging { opacity: 0.45; cursor: grabbing; }
+        .piece.drag-over { outline-color: #ff5555; }
+
+        /* Когда пазл собран — убираем швы */
+        #puzzle-wrap.solved .piece {
+            border-right-color: transparent;
+        }
+
         .piece img {
             position: absolute;
             top: 0;
@@ -221,28 +230,97 @@
 
         // ---------- Пазл из 4 полосок ----------
         const PUZZLE_SRC = 'Nzc3MQ==.png';
-        let piecesOrder = [0, 1, 2, 3];
+
+        // Изначально перемешан (не [0,1,2,3])
+        let piecesOrder = [2, 0, 3, 1];
         let selectedPos = -1;
+        let draggedPos = -1;
+
+        function isSolved() {
+            return piecesOrder[0] === 0 && piecesOrder[1] === 1 &&
+                   piecesOrder[2] === 2 && piecesOrder[3] === 3;
+        }
 
         function buildPuzzle() {
             const wrap = document.getElementById('puzzle-wrap');
             wrap.innerHTML = '';
+            wrap.classList.remove('solved');
             selectedPos = -1;
+            draggedPos = -1;
+
+            // Перемешиваем гарантированно не собранным
+            do {
+                piecesOrder = [0, 1, 2, 3];
+                for (let i = piecesOrder.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [piecesOrder[i], piecesOrder[j]] = [piecesOrder[j], piecesOrder[i]];
+                }
+            } while (isSolved());
 
             for (let pos = 0; pos < 4; pos++) {
                 const piece = document.createElement('div');
                 piece.className = 'piece';
                 piece.dataset.pos = pos;
+                piece.draggable = true;
 
                 const img = document.createElement('img');
                 img.src = PUZZLE_SRC;
                 img.alt = '';
+                img.draggable = false; // чтобы тянулся div, но ПКМ -> сохранить картинку работал
                 img.style.left = `-${piecesOrder[pos] * 100}%`;
 
                 piece.appendChild(img);
+
+                // Клик — выбрать / поменять
                 piece.addEventListener('click', () => onPieceClick(pos));
+
+                // Drag & Drop
+                piece.addEventListener('dragstart', (e) => {
+                    draggedPos = pos;
+                    piece.classList.add('dragging');
+                    e.dataTransfer.effectAllowed = 'move';
+                    // нужно задать данные, иначе Firefox может не начать drag
+                    try { e.dataTransfer.setData('text/plain', String(pos)); } catch (err) {}
+                });
+
+                piece.addEventListener('dragend', () => {
+                    draggedPos = -1;
+                    piece.classList.remove('dragging');
+                    document.querySelectorAll('.piece').forEach(el => el.classList.remove('drag-over'));
+                });
+
+                piece.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    e.dataTransfer.dropEffect = 'move';
+                    if (draggedPos !== -1 && draggedPos !== pos) {
+                        piece.classList.add('drag-over');
+                    }
+                });
+
+                piece.addEventListener('dragleave', () => {
+                    piece.classList.remove('drag-over');
+                });
+
+                piece.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    piece.classList.remove('drag-over');
+                    const from = draggedPos !== -1 ? draggedPos : parseInt(e.dataTransfer.getData('text/plain'), 10);
+                    if (!Number.isNaN(from) && from !== pos) {
+                        swapPieces(from, pos);
+                    }
+                    draggedPos = -1;
+                });
+
                 wrap.appendChild(piece);
             }
+        }
+
+        function swapPieces(a, b) {
+            const tmp = piecesOrder[a];
+            piecesOrder[a] = piecesOrder[b];
+            piecesOrder[b] = tmp;
+            selectedPos = -1;
+            renderPuzzleOrder();
         }
 
         function onPieceClick(pos) {
@@ -256,13 +334,7 @@
                 highlightSelected();
                 return;
             }
-
-            const tmp = piecesOrder[selectedPos];
-            piecesOrder[selectedPos] = piecesOrder[pos];
-            piecesOrder[pos] = tmp;
-
-            selectedPos = -1;
-            renderPuzzleOrder();
+            swapPieces(selectedPos, pos);
         }
 
         function highlightSelected() {
@@ -272,10 +344,18 @@
         }
 
         function renderPuzzleOrder() {
+            const wrap = document.getElementById('puzzle-wrap');
             document.querySelectorAll('.piece').forEach((piece, pos) => {
                 const img = piece.querySelector('img');
                 img.style.left = `-${piecesOrder[pos] * 100}%`;
             });
+
+            if (isSolved()) {
+                wrap.classList.add('solved');
+            } else {
+                wrap.classList.remove('solved');
+            }
+
             highlightSelected();
         }
 
