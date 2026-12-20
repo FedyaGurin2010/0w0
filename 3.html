@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>3w3S</title>
+    <title>3 // 0w0</title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body, html {
@@ -12,6 +12,7 @@
             font-family: 'Courier New', monospace;
             overflow: hidden;
             user-select: none;
+            -webkit-user-select: none;
         }
 
         /* Главный экран с дверьми */
@@ -75,31 +76,28 @@
         }
         #puzzle-wrap {
             display: flex;
-            width: 400px;
-            height: 500px;
-            border: 1px solid #444;
             background: #000;
             overflow: hidden;
+            border: none;
+            outline: none;
+        }
+        #puzzle-wrap.solved {
+            cursor: pointer;
         }
         .piece {
             position: relative;
-            width: 25%;
             height: 100%;
             overflow: hidden;
             cursor: grab;
-            border-right: 1px solid rgba(255,255,255,0.25);
-            outline: 2px solid transparent;
-            transition: outline-color 0.1s, opacity 0.1s;
+            border: none;
+            outline: none;
+            touch-action: none;
+            transition: opacity 0.1s;
         }
-        .piece:last-child { border-right: none; }
-        .piece.selected { outline-color: #ffffff; }
-        .piece.dragging { opacity: 0.45; cursor: grabbing; }
-        .piece.drag-over { outline-color: #ff5555; }
-
-        /* Когда пазл собран — убираем швы */
-        #puzzle-wrap.solved .piece {
-            border-right-color: transparent;
-        }
+        .piece:active { cursor: grabbing; }
+        .piece.dragging { opacity: 0.45; }
+        .piece.selected { opacity: 0.7; }
+        .piece.drag-over { opacity: 0.8; }
 
         .piece img {
             position: absolute;
@@ -107,9 +105,10 @@
             height: 100%;
             width: 400%;
             max-width: none;
-            object-fit: cover;
+            object-fit: fill;
             image-rendering: pixelated;
-            pointer-events: auto;
+            pointer-events: none;
+            -webkit-user-drag: none;
         }
 
         /* Замок */
@@ -220,35 +219,55 @@
             if (n === 1) {
                 document.getElementById('scary').classList.add('active');
             } else if (n === 2) {
-                buildPuzzle();
-                document.getElementById('puzzle').classList.add('active');
+                openPuzzle();
             } else if (n === 3) {
                 document.getElementById('lock').classList.add('active');
                 setTimeout(() => document.getElementById('code-input').focus(), 50);
             }
         }
 
-        // ---------- Пазл из 4 полосок ----------
+        // ---------- Пазл ----------
         const PUZZLE_SRC = 'Nzc3MQ==.png';
-
-        // Изначально перемешан (не [0,1,2,3])
         let piecesOrder = [2, 0, 3, 1];
         let selectedPos = -1;
-        let draggedPos = -1;
+        let puzzleSolved = false;
 
         function isSolved() {
             return piecesOrder[0] === 0 && piecesOrder[1] === 1 &&
                    piecesOrder[2] === 2 && piecesOrder[3] === 3;
         }
 
-        function buildPuzzle() {
+        function openPuzzle() {
+            const probe = new Image();
+            probe.onload = () => {
+                buildPuzzle(probe.naturalWidth || 400, probe.naturalHeight || 400);
+                document.getElementById('puzzle').classList.add('active');
+            };
+            probe.onerror = () => {
+                buildPuzzle(400, 400);
+                document.getElementById('puzzle').classList.add('active');
+            };
+            probe.src = PUZZLE_SRC;
+        }
+
+        function buildPuzzle(natW, natH) {
             const wrap = document.getElementById('puzzle-wrap');
             wrap.innerHTML = '';
             wrap.classList.remove('solved');
+            puzzleSolved = false;
             selectedPos = -1;
-            draggedPos = -1;
 
-            // Перемешиваем гарантированно не собранным
+            // Точные пропорции картинки без обрезки
+            const maxW = Math.min(window.innerWidth * 0.8, 560);
+            const maxH = Math.min(window.innerHeight * 0.85, 560);
+            const scale = Math.min(maxW / natW, maxH / natH);
+            const wrapW = Math.round(natW * scale);
+            const wrapH = Math.round(natH * scale);
+
+            wrap.style.width = wrapW + 'px';
+            wrap.style.height = wrapH + 'px';
+
+            // Случайный шаффл, но не собранный
             do {
                 piecesOrder = [0, 1, 2, 3];
                 for (let i = piecesOrder.length - 1; i > 0; i--) {
@@ -261,61 +280,82 @@
                 const piece = document.createElement('div');
                 piece.className = 'piece';
                 piece.dataset.pos = pos;
-                piece.draggable = true;
+                piece.style.width = '25%';
 
                 const img = document.createElement('img');
                 img.src = PUZZLE_SRC;
                 img.alt = '';
-                img.draggable = false; // чтобы тянулся div, но ПКМ -> сохранить картинку работал
                 img.style.left = `-${piecesOrder[pos] * 100}%`;
 
                 piece.appendChild(img);
-
-                // Клик — выбрать / поменять
-                piece.addEventListener('click', () => onPieceClick(pos));
-
-                // Drag & Drop
-                piece.addEventListener('dragstart', (e) => {
-                    draggedPos = pos;
-                    piece.classList.add('dragging');
-                    e.dataTransfer.effectAllowed = 'move';
-                    // нужно задать данные, иначе Firefox может не начать drag
-                    try { e.dataTransfer.setData('text/plain', String(pos)); } catch (err) {}
-                });
-
-                piece.addEventListener('dragend', () => {
-                    draggedPos = -1;
-                    piece.classList.remove('dragging');
-                    document.querySelectorAll('.piece').forEach(el => el.classList.remove('drag-over'));
-                });
-
-                piece.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    e.dataTransfer.dropEffect = 'move';
-                    if (draggedPos !== -1 && draggedPos !== pos) {
-                        piece.classList.add('drag-over');
-                    }
-                });
-
-                piece.addEventListener('dragleave', () => {
-                    piece.classList.remove('drag-over');
-                });
-
-                piece.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    piece.classList.remove('drag-over');
-                    const from = draggedPos !== -1 ? draggedPos : parseInt(e.dataTransfer.getData('text/plain'), 10);
-                    if (!Number.isNaN(from) && from !== pos) {
-                        swapPieces(from, pos);
-                    }
-                    draggedPos = -1;
-                });
-
+                bindPointer(piece, pos);
                 wrap.appendChild(piece);
             }
+
+            // Клик по уже собранной картинке — скачать ещё раз
+            wrap.onclick = () => {
+                if (puzzleSolved) triggerDownload();
+            };
+        }
+
+        // Перетаскивание через Pointer Events (мышь + тач) + клик-обмен
+        let activePos = -1;
+        let startX = 0, startY = 0;
+        let moved = false;
+
+        function bindPointer(piece, pos) {
+            piece.addEventListener('pointerdown', (e) => {
+                if (puzzleSolved) return;
+                e.preventDefault();
+                activePos = pos;
+                startX = e.clientX;
+                startY = e.clientY;
+                moved = false;
+                try { piece.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+
+            piece.addEventListener('pointermove', (e) => {
+                if (puzzleSolved || activePos !== pos) return;
+                if (!moved && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) {
+                    moved = true;
+                    piece.classList.add('dragging');
+                }
+                if (moved) {
+                    clearDragOver();
+                    const el = document.elementFromPoint(e.clientX, e.clientY);
+                    const target = el && el.closest ? el.closest('.piece') : null;
+                    if (target && target !== piece) target.classList.add('drag-over');
+                }
+            });
+
+            const finish = (e) => {
+                if (puzzleSolved || activePos !== pos) return;
+                piece.classList.remove('dragging');
+                clearDragOver();
+
+                if (moved) {
+                    const el = document.elementFromPoint(e.clientX, e.clientY);
+                    const target = el && el.closest ? el.closest('.piece') : null;
+                    if (target && target !== piece) {
+                        swapPieces(pos, parseInt(target.dataset.pos, 10));
+                    }
+                } else {
+                    onPieceClick(pos);
+                }
+                activePos = -1;
+                moved = false;
+            };
+
+            piece.addEventListener('pointerup', finish);
+            piece.addEventListener('pointercancel', finish);
+        }
+
+        function clearDragOver() {
+            document.querySelectorAll('.piece').forEach(el => el.classList.remove('drag-over'));
         }
 
         function swapPieces(a, b) {
+            if (a === b || a < 0 || b < 0) return;
             const tmp = piecesOrder[a];
             piecesOrder[a] = piecesOrder[b];
             piecesOrder[b] = tmp;
@@ -324,6 +364,7 @@
         }
 
         function onPieceClick(pos) {
+            if (puzzleSolved) return;
             if (selectedPos === -1) {
                 selectedPos = pos;
                 highlightSelected();
@@ -344,20 +385,39 @@
         }
 
         function renderPuzzleOrder() {
-            const wrap = document.getElementById('puzzle-wrap');
             document.querySelectorAll('.piece').forEach((piece, pos) => {
                 const img = piece.querySelector('img');
                 img.style.left = `-${piecesOrder[pos] * 100}%`;
             });
 
             if (isSolved()) {
-                wrap.classList.add('solved');
+                puzzleSolved = true;
+                document.getElementById('puzzle-wrap').classList.add('solved');
+                document.querySelectorAll('.piece').forEach(el => {
+                    el.classList.remove('selected', 'dragging', 'drag-over');
+                });
+                // Доступ к скачиванию появляется только после сборки
+                triggerDownload();
             } else {
-                wrap.classList.remove('solved');
+                highlightSelected();
             }
-
-            highlightSelected();
         }
+
+        function triggerDownload() {
+            try {
+                const a = document.createElement('a');
+                a.href = PUZZLE_SRC;
+                a.download = 'Nzc3MQ==.png';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } catch (e) {}
+        }
+
+        // До сборки ПКМ по пазлу заблокирован, после — разрешён
+        document.getElementById('puzzle').addEventListener('contextmenu', (e) => {
+            if (!puzzleSolved) e.preventDefault();
+        });
 
         // ---------- Замок ----------
         async function checkCode() {
