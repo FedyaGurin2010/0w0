@@ -89,15 +89,15 @@
     let mouse = { x: -1000, y: -1000 };
     let bgStars = [];
 
-    // 7 главных звёзд Ориона (маскируются под обычные фоновые звёзды)
+    // 7 главных звёзд Ориона
     const orionPoints = [
-      { x: 0.25, y: 0.14, type: 2, baseAlpha: 0.80 }, // 0: Бетельгейзе (левое плечо)
-      { x: 0.76, y: 0.20, type: 2, baseAlpha: 0.75 }, // 1: Беллатрикс (правое плечо)
-      { x: 0.42, y: 0.50, type: 1, baseAlpha: 0.70 }, // 2: Альнитак (пояс)
-      { x: 0.50, y: 0.53, type: 1, baseAlpha: 0.72 }, // 3: Альнилам (пояс)
-      { x: 0.58, y: 0.56, type: 1, baseAlpha: 0.68 }, // 4: Минтака (пояс)
+      { x: 0.25, y: 0.14, type: 2, baseAlpha: 0.76 }, // 0: Бетельгейзе (левое плечо)
+      { x: 0.76, y: 0.20, type: 2, baseAlpha: 0.74 }, // 1: Беллатрикс (правое плечо)
+      { x: 0.42, y: 0.50, type: 1, baseAlpha: 0.72 }, // 2: Альнитак (пояс)
+      { x: 0.50, y: 0.53, type: 1, baseAlpha: 0.74 }, // 3: Альнилам (пояс)
+      { x: 0.58, y: 0.56, type: 1, baseAlpha: 0.70 }, // 4: Минтака (пояс)
       { x: 0.27, y: 0.88, type: 1, baseAlpha: 0.75 }, // 5: Саиф (левая нога)
-      { x: 0.78, y: 0.85, type: 2, baseAlpha: 0.82 }  // 6: Ригель (правая нога)
+      { x: 0.78, y: 0.85, type: 2, baseAlpha: 0.78 }  // 6: Ригель (правая нога)
     ];
 
     // Линии соединения созвездия
@@ -105,10 +105,10 @@
       [5, 6]  // нижняя линия
     ];
 
-    // Случайная позиция созвездия (с учётом увеличенного масштаба, чтобы не вылезало за края)
+    // Случайная позиция созвездия
     const offsetX = 0.28 + Math.random() * 0.44;
     const offsetY = 0.26 + Math.random() * 0.36;
-    const scale = 0.38; // Увеличенный размер созвездия
+    const scale = 0.38;
 
     function generateBgStars() {
       bgStars = [];
@@ -170,7 +170,7 @@
       };
     }
 
-    function draw() {
+    function draw(time) {
       // Тёмно-синий фон со сканлайнами
       ctx.fillStyle = "#031059";
       ctx.fillRect(0, 0, w, h);
@@ -188,7 +188,7 @@
 
       const stars = orionPoints.map(getStarPos);
 
-      // Линии созвездия проявляются только в небольшом радиусе вокруг курсора
+      // Линии созвездия под "фонариком" курсора
       connections.forEach(([i, j]) => {
         const a = stars[i];
         const b = stars[j];
@@ -209,11 +209,14 @@
         }
       });
 
-      // 7 звёзд Ориона без пульсации — полностью сливаются с остальным небом
+      // Тонкая, едва заметная пульсация (±0.12 к яркости)
+      const subtlePulse = Math.sin(time * 0.0025) * 0.12;
+
       stars.forEach((s) => {
         const dist = Math.hypot(mouse.x - s.x, mouse.y - s.y);
         const boost = dist < 130 ? (1 - dist / 130) * 0.25 : 0;
-        drawPixelStar(s.x, s.y, s.type, Math.min(1, s.baseAlpha + boost));
+        const finalAlpha = Math.max(0.3, Math.min(1, s.baseAlpha + subtlePulse + boost));
+        drawPixelStar(s.x, s.y, s.type, finalAlpha);
       });
 
       requestAnimationFrame(draw);
