@@ -16,10 +16,7 @@
     body {
       margin: 0;
       height: 100vh;
-      background-color: #041368;
-      background-image: url("stars.jpg");
-      background-size: cover;
-      background-position: center;
+      background-color: #030e54;
       overflow: hidden;
       font-family: "Courier Prime", "Courier New", monospace;
       color: #ffffff;
@@ -31,6 +28,7 @@
       width: 100%;
       height: 100%;
       display: block;
+      image-rendering: pixelated;
     }
 
     .ui {
@@ -41,10 +39,9 @@
       display: flex;
       gap: 10px;
       z-index: 10;
-      background: rgba(2, 8, 35, 0.75);
+      background: rgba(2, 7, 36, 0.85);
       padding: 10px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.4);
     }
 
     input {
@@ -62,7 +59,7 @@
     button {
       background: #ffffff;
       border: none;
-      color: #041368;
+      color: #030e54;
       font-family: inherit;
       font-size: 15px;
       font-weight: bold;
@@ -90,31 +87,46 @@
 
     let w, h;
     let mouse = { x: -1000, y: -1000 };
+    let bgStars = [];
 
-    // Координаты 7 главных звёзд Ориона (в долях от размера области)
+    // 7 главных звёзд Ориона
     const orionPoints = [
-      { id: "betelgeuse", x: 0.25, y: 0.15 }, // 0: левое плечо
-      { id: "bellatrix",  x: 0.75, y: 0.22 }, // 1: правое плечо
-      { id: "alnitak",    x: 0.42, y: 0.50 }, // 2: пояс (левая)
-      { id: "alnilam",    x: 0.50, y: 0.53 }, // 3: пояс (центр)
-      { id: "mintaka",    x: 0.58, y: 0.56 }, // 4: пояс (правая)
-      { id: "saiph",      x: 0.28, y: 0.88 }, // 5: левая нога
-      { id: "rigel",      x: 0.78, y: 0.85 }  // 6: правая нога
+      { x: 0.25, y: 0.14, type: 2 }, // 0: Бетельгейзе (левое плечо)
+      { x: 0.76, y: 0.20, type: 2 }, // 1: Беллатрикс (правое плечо)
+      { x: 0.42, y: 0.50, type: 1 }, // 2: Альнитак (пояс)
+      { x: 0.50, y: 0.53, type: 1 }, // 3: Альнилам (пояс)
+      { x: 0.58, y: 0.56, type: 1 }, // 4: Минтака (пояс)
+      { x: 0.27, y: 0.88, type: 1 }, // 5: Саиф (левая нога)
+      { x: 0.78, y: 0.85, type: 2 }  // 6: Ригель (правая нога)
     ];
 
-    // Линии соединения звёзд Ориона
-    const connections = [, // плечи, // левый бок, // правый бок, [3, 4], // пояс из 3 звёзд, // левая нога, // правая нога
-      [5, 6]  // низ
+    // Линии соединения созвездия
+    const connections = [, // плечи, // левый бок, // правый бок, // пояс 1-2, // пояс 2-3, // левая нога, // правая нога
+      [5, 6]  // нижняя линия
     ];
 
-    // Случайное смещение области созвездия при загрузке (чтобы каждый раз не в центре)
-    const offsetX = 0.25 + Math.random() * 0.45;
-    const offsetY = 0.18 + Math.random() * 0.42;
-    const scale = 0.26; // размер созвездия на экране
+    // Случайная позиция созвездия на небе при каждом открытии
+    const offsetX = 0.22 + Math.random() * 0.52;
+    const offsetY = 0.20 + Math.random() * 0.45;
+    const scale = 0.25;
+
+    function generateBgStars() {
+      bgStars = [];
+      const count = Math.floor((w * h) / 2800); // ~350-450 звёзд на экран
+      for (let i = 0; i < count; i++) {
+        bgStars.push({
+          x: Math.floor(Math.random() * w),
+          y: Math.floor(Math.random() * h),
+          type: Math.random() < 0.22 ? 2 : (Math.random() < 0.5 ? 1 : 0),
+          alpha: 0.45 + Math.random() * 0.55
+        });
+      }
+    }
 
     function resize() {
       w = canvas.width = window.innerWidth;
       h = canvas.height = window.innerHeight;
+      generateBgStars();
     }
 
     window.addEventListener("resize", resize);
@@ -132,20 +144,52 @@
       }
     });
 
+    // Отрисовка чёткой пиксельной звезды (0 — точка, 1 — квадрат 2x2, 2 — крестик)
+    function drawPixelStar(x, y, type, alpha) {
+      const px = Math.round(x);
+      const py = Math.round(y);
+      ctx.fillStyle = `rgba(235, 245, 255, ${alpha})`;
+
+      if (type === 0) {
+        ctx.fillRect(px, py, 2, 2);
+      } else if (type === 1) {
+        ctx.fillRect(px - 1, py - 1, 3, 3);
+      } else {
+        // Пиксельный крестик
+        ctx.fillRect(px - 1, py - 1, 3, 3);
+        ctx.fillRect(px, py - 3, 1, 7);
+        ctx.fillRect(px - 3, py, 7, 1);
+      }
+    }
+
     function getStarPos(p) {
       const size = Math.min(w, h) * scale;
       return {
         x: w * offsetX + (p.x - 0.5) * size,
-        y: h * offsetY + (p.y - 0.5) * size
+        y: h * offsetY + (p.y - 0.5) * size,
+        type: p.type
       };
     }
 
     function draw(time) {
-      ctx.clearRect(0, 0, w, h);
+      // Тёмно-синий фон с лёгкими горизонтальными сканлайнами (как на референсе)
+      ctx.fillStyle = "#031059";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "rgba(0, 0, 20, 0.16)";
+      for (let y = 0; y < h; y += 3) {
+        ctx.fillRect(0, y, w, 1);
+      }
+
+      // Фоновые пиксельные звёзды
+      for (let i = 0; i < bgStars.length; i++) {
+        const s = bgStars[i];
+        drawPixelStar(s.x, s.y, s.type, s.alpha);
+      }
 
       const stars = orionPoints.map(getStarPos);
 
-      // Рисуем линии созвездия, только если курсор рядом (эффект "фонарика")
+      // Линии созвездия под "фонариком" курсора
       connections.forEach(([i, j]) => {
         const a = stars[i];
         const b = stars[j];
@@ -154,27 +198,24 @@
         const dist = Math.hypot(mouse.x - midX, mouse.y - midY);
 
         if (dist < 140) {
-          const alpha = (1 - dist / 140) * 0.65;
-          ctx.strokeStyle = `rgba(160, 215, 255, ${alpha})`;
-          ctx.lineWidth = 1.5;
+          const alpha = (1 - dist / 140) * 0.7;
+          ctx.strokeStyle = `rgba(140, 210, 255, ${alpha})`;
+          ctx.lineWidth = 1;
+          ctx.setLineDash([3, 3]);
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
+          ctx.moveTo(Math.round(a.x), Math.round(a.y));
+          ctx.lineTo(Math.round(b.x), Math.round(b.y));
           ctx.stroke();
+          ctx.setLineDash([]);
         }
       });
 
-      // Рисуем 7 звёзд Ориона (маскируются под фон, но слегка пульсируют)
-      const pulse = 0.55 + Math.sin(time * 0.003) * 0.35;
-
+      // 7 пиксельных звёзд Ориона (слегка пульсируют)
+      const pulse = 0.65 + Math.sin(time * 0.004) * 0.35;
       stars.forEach((s) => {
         const dist = Math.hypot(mouse.x - s.x, mouse.y - s.y);
-        const hoverBoost = dist < 140 ? (1 - dist / 140) * 0.5 : 0;
-
-        ctx.fillStyle = `rgba(235, 245, 255, ${Math.min(1, pulse + hoverBoost)})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, 2.2, 0, Math.PI * 2);
-        ctx.fill();
+        const boost = dist < 140 ? (1 - dist / 140) * 0.4 : 0;
+        drawPixelStar(s.x, s.y, s.type, Math.min(1, pulse + boost));
       });
 
       requestAnimationFrame(draw);
@@ -185,7 +226,6 @@
     function check() {
       const val = document.getElementById("ans").value.trim().toLowerCase();
       if (val === "орион" || val === "orion") {
-        // Имя страницы 2-го этапа:
         window.location.href = "orion.html";
       } else {
         document.getElementById("ans").value = "";
