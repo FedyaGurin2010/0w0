@@ -1,1 +1,82 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>333 // 0w0</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
+    body {
+      width: 100vw;
+      height: 100vh;
+      background-color: #000000;
+      overflow: hidden;
+      position: relative;
+    }
+
+    #dvd-img {
+      position: absolute;
+      top: 40px;
+      left: 40px;
+      width: 520px;
+      max-width: 75vw;
+      height: auto;
+      display: block;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <img id="dvd-img" alt="">
+
+  <script>
+    const img = document.getElementById("dvd-img");
+    const FILE_NAME = "11эрорся ц ыъоъэр.png";
+    img.src = encodeURI(FILE_NAME);
+
+    let x = 40;
+    let y = 40;
+    let vx = 3.2; // скорость по горизонтали (остановить нельзя)
+    let vy = 2.8; // скорость по вертикали
+
+    function animate() {
+      const rect = img.getBoundingClientRect();
+      const maxX = Math.max(0, window.innerWidth - rect.width);
+      const maxY = Math.max(0, window.innerHeight - rect.height);
+
+      x += vx;
+      y += vy;
+
+      if (x <= 0) {
+        x = 0;
+        vx = Math.abs(vx);
+      } else if (x >= maxX) {
+        x = maxX;
+        vx = -Math.abs(vx);
+      }
+
+      if (y <= 0) {
+        y = 0;
+        vy = Math.abs(vy);
+      } else if (y >= maxY) {
+        y = maxY;
+        vy = -Math.abs(vy);
+      }
+
+      img.style.left = x + "px";
+      img.style.top = y + "px";
+
+      requestAnimationFrame(animate);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+
+</body>
+</html>
